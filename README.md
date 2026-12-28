@@ -1,0 +1,59 @@
+# PySetSolverTools
+
+A Python module with helpers for reading ISET result files, exporting
+load--displacement curvers to CSV, generate plots and other handy things.
+
+## Installation
+
+Install it straigth from GitHub with:
+
+```bash
+python -m pip install git+ssh://git@github.com/neimarsilveira/PySetSolverTools.git
+```
+
+or locally with:
+
+```bash
+git clone git@github.com:<username>/PySetSolverTools.git
+python -m pip install -e PySetSolverTools
+```
+
+## Usage
+
+```python
+from pysetsolvertools.export import export_load_disp_curve_as_CSV
+from pysetsolvertools.readers import read_reaction_from_extract, read_solution_from_rst
+from pysetsolvertools.study_cases import Simulation, Study
+
+# Pair of points where the displacements were extracted
+points = ((222.5, 100.0, 50.0), (227.5, 100.0, 50.0))
+
+study = Study(
+    name="My study",
+    simulations=[
+        # reads results_files/my_simulation.rst and results_files/my_simulation.extract
+        Simulation.case("results_files/my_simulation", "My simulation", points),
+    ],
+)
+
+for sim in study.simulations:
+    solution = read_solution_from_rst(sim.disp_file)  # columns: point, u, v, w
+    reaction = read_reaction_from_extract(
+        sim.load_file
+    )  # columns: step, rx, ry, rz, mx, my, mz
+
+    # Relative displacement in x between the two points, one value per step
+    pt1, pt2 = sim.points
+    u1 = solution[solution["point"] == pt1]["u"].reset_index(drop=True)
+    u2 = solution[solution["point"] == pt2]["u"].reset_index(drop=True)
+    disp = (u2 - u1).abs()
+
+    load = reaction["ry"].abs() / 1000  # N to kN
+
+    export_load_disp_curve_as_CSV("my_simulation.csv", disp, load)
+```
+
+The output has two columns, `disp` and `load`, and starts at (0, 0).
+
+**Note:** the points must match the coordinates in the `.rst` file exactly.
+Otherwise, no rows are selected.
