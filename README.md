@@ -1,20 +1,20 @@
 # PySetSolverTools
 
-A Python module with helpers for reading ISET result files, exporting
-load--displacement curvers to CSV, generate plots and other handy things.
+A Python package with helpers for reading ISET result files, exporting
+load–displacement curves to CSV, and other handy things.
 
 ## Installation
 
-Install it straigth from GitHub with:
+Install it straight from GitHub with:
 
 ```bash
 python -m pip install git+ssh://git@github.com/neimarsilveira/PySetSolverTools.git
 ```
 
-or locally with:
+or, if you want to edit the code, clone it and install it in editable mode:
 
 ```bash
-git clone git@github.com:<username>/PySetSolverTools.git
+git clone git@github.com:neimarsilveira/PySetSolverTools.git
 python -m pip install -e PySetSolverTools
 ```
 
