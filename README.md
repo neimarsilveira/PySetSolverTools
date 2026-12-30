@@ -21,9 +21,13 @@ python -m pip install -e PySetSolverTools
 ## Usage
 
 ```python
-from pysetsolvertools.export import export_load_disp_curve_as_CSV
-from pysetsolvertools.readers import read_reaction_from_extract, read_solution_from_rst
-from pysetsolvertools.study_cases import Simulation, Study
+from pysetsolvertools import (
+    Simulation,
+    Study,
+    export_load_disp_curve_as_CSV,
+    read_reaction_from_extract,
+    read_solution_from_rst,
+)
 
 # Pair of points where the displacements were extracted
 points = ((222.5, 100.0, 50.0), (227.5, 100.0, 50.0))
@@ -57,3 +61,27 @@ The output has two columns, `disp` and `load`, and starts at (0, 0).
 
 **Note:** the points must match the coordinates in the `.rst` file exactly.
 Otherwise, no rows are selected.
+
+To export an experimental range from its lower and upper curves (data frames
+with columns `disp` and `load`), use `export_band_as_CSV`. The output has the
+columns `disp`, `low` and `high`:
+
+```python
+import pandas as pd
+from pysetsolvertools import export_band_as_CSV
+
+lower = pd.read_csv("lower.csv")
+upper = pd.read_csv("upper.csv")
+export_band_as_CSV("band.csv", lower, upper)
+```
+
+To draw the same range with Matplotlib (not installed with this package), use
+`plot_experimental_data`:
+
+```python
+import matplotlib.pyplot as plt
+from pysetsolvertools import plot_experimental_data
+
+fig, ax = plt.subplots()
+plot_experimental_data(ax, lower, upper)
+```
